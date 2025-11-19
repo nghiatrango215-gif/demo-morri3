@@ -1,0 +1,500 @@
+import React, { useState, useEffect } from 'react';
+import { Camera, Heart, Star, Snowflake, Calendar, ChevronRight, Instagram, Facebook, Mail, MapPin, Menu, X } from 'lucide-react';
+
+// --- Dữ liệu mẫu (Mock Data) ---
+
+const services = [
+  {
+    title: "Concept Mùa Đông & Lễ Hội",
+    price: "Từ 3.500.000đ",
+    description: "Signature của Morri. Hóa thân thành Winter Queen, nàng thơ tuyết hay quý cô Giáng sinh với phục trang thiết kế riêng và set design lộng lẫy.",
+    features: ["Makeup layout mùa đông", "Phụ kiện/Trang phục độc quyền", "Studio/Ngoại cảnh"],
+    highlight: true
+  },
+  {
+    title: "Chân Dung Cá Nhân Hoá",
+    price: "Từ 2.000.000đ",
+    description: "Mỗi bộ ảnh là một câu chuyện riêng. Chúng tôi lắng nghe và thiết kế concept dựa trên cá tính và khí chất của chính bạn.",
+    features: ["Styling chi tiết", "Ánh sáng nghệ thuật", "Retouch tinh tế"],
+    highlight: false
+  },
+  {
+    title: "Cặp Đôi & Gia Đình",
+    price: "Từ 4.500.000đ",
+    description: "Ghi lại những khoảnh khắc rung động và gắn kết. Phong cách tự nhiên, giàu cảm xúc, tập trung vào tương tác chân thật.",
+    features: ["Concept lãng mạn/ấm áp", "Chụp nhóm 2-4 người", "File ảnh chất lượng cao"],
+    highlight: false
+  },
+  {
+    title: "Cổ Trang Mùa Đông",
+    price: "Liên hệ",
+    description: "Vẻ đẹp liêu trai, ma mị kết hợp với cái lạnh của mùa đông. Concept độc quyền chỉ có tại Morri với trang phục cổ trang cao cấp.",
+    features: ["Hán phục/Việt phục cao cấp", "Bối cảnh tuyết rơi", "Hậu kỳ hiệu ứng đặc biệt"],
+    highlight: false
+  }
+];
+
+const galleryImages = [
+  { id: 1, category: 'personal', src: "/image_1.jpeg", title: "Nàng Thơ Thanh Xuân" }, // Ảnh User 1
+  { id: 2, category: 'winter', src: "/image_2.jpeg", title: "Winter Queen" }, // Ảnh User 2
+  { id: 3, category: 'costume', src: "/image_3.jpeg", title: "Họa Bì Tuyết" }, // Ảnh User 3
+  { id: 4, category: 'couple', src: "/image_4.jpeg", title: "Mị Ảnh Mùa Đông" }, // Ảnh User 4
+  { id: 5, category: 'couple', src: "https://images.unsplash.com/photo-1543884841-f62f8373302e?q=80&w=1000&auto=format&fit=crop", title: "Khắc Ghi Kỷ Niệm" }, // Ảnh cặp đôi (unsplash)
+  { id: 6, category: 'baby', src: "https://images.unsplash.com/photo-1579737190013-176840733a4f?q=80&w=1000&auto=format&fit=crop", title: "Ấm Áp Gia Đình" }, // Ảnh mẹ bé (unsplash)
+  { id: 7, category: 'winter', src: "https://images.unsplash.com/photo-1454130097151-2490d165f9a6?q=80&w=1000&auto=format&fit=crop", title: "Tuyết Đầu Mùa Lạnh" }, // Ảnh mùa đông (unsplash)
+  { id: 8, category: 'personal', src: "https://images.unsplash.com/photo-1570763262645-364736f9479e?q=80&w=1000&auto=format&fit=crop", title: "Chân Dung Khí Chất" }, // Ảnh cá nhân (unsplash)
+];
+
+const reviews = [
+  { name: "Hà My", text: "Morri không chỉ chụp ảnh, Morri bắt trọn cảm xúc. Mình đã khóc khi nhận hình vì nó quá đẹp và đúng là chính mình phiên bản rực rỡ nhất." },
+  { name: "Thanh Trúc & Minh Khang", text: "Ekip siêu dễ thương và nhiệt tình. Concept cổ trang mùa đông thực sự xuất sắc, đạo cụ tỉ mỉ đến từng chi tiết." },
+  { name: "Chị Lan Anh", text: "Chụp cho bé nhưng mẹ cũng có hình đẹp mang về. Tone màu trong trẻo, sang trọng đúng ý mình tìm kiếm bấy lâu." }
+];
+
+// --- Components ---
+
+const Button = ({ children, primary = false, className = "", onClick, disabled }) => (
+  <button
+    onClick={onClick}
+    disabled={disabled}
+    className={`px-8 py-3 transition-all duration-300 tracking-wider text-sm uppercase font-medium border flex items-center justify-center gap-2 ${
+      primary
+        ? "bg-slate-800 text-white border-slate-800 hover:bg-slate-700 hover:shadow-lg disabled:bg-slate-400 disabled:border-slate-400"
+        : "bg-transparent text-slate-800 border-slate-300 hover:border-slate-800 hover:bg-slate-50 disabled:text-slate-400 disabled:border-slate-200"
+    } ${className}`}
+  >
+    {children}
+  </button>
+);
+
+const SectionHeading = ({ title, subtitle, light = false }) => (
+  <div className="text-center mb-16 px-4">
+    <span className={`block text-xs font-bold tracking-[0.3em] uppercase mb-3 ${light ? "text-slate-300" : "text-slate-500"}`}>
+      {subtitle}
+    </span>
+    <h2 className={`text-3xl md:text-4xl font-serif italic ${light ? "text-white" : "text-slate-800"}`}>
+      {title}
+    </h2>
+    <div className={`w-16 h-[1px] mx-auto mt-6 ${light ? "bg-slate-500" : "bg-slate-300"}`}></div>
+  </div>
+);
+
+// --- Main App Component ---
+export default function App() {
+  const [activeTab, setActiveTab] = useState('all');
+  const [scrolled, setScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Handle Scroll Effect for Navbar
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const filteredImages = activeTab === 'all' 
+    ? galleryImages 
+    : galleryImages.filter(img => img.category === activeTab);
+
+  const scrollToSection = (id) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+      setIsMobileMenuOpen(false);
+    }
+  };
+
+  return (
+    <div className="font-sans text-slate-600 bg-slate-50 selection:bg-slate-200 selection:text-slate-900">
+      
+      {/* Navigation */}
+      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'bg-white/90 backdrop-blur-md shadow-sm py-4' : 'bg-transparent py-6'}`}>
+        <div className="container mx-auto px-6 flex justify-between items-center">
+          <div className="text-2xl font-serif font-bold tracking-widest text-slate-900 cursor-pointer" onClick={() => window.scrollTo(0,0)}>
+            MORRI<span className="text-slate-400 text-xs align-top ml-1">STUDIO</span>
+          </div>
+          
+          {/* Desktop Menu */}
+          <div className="hidden md:flex items-center space-x-8 text-sm font-medium tracking-wide text-slate-600">
+            <button onClick={() => scrollToSection('about')} className="hover:text-slate-900 transition-colors">Về Morri</button>
+            <button onClick={() => scrollToSection('gallery')} className="hover:text-slate-900 transition-colors">Bộ Sưu Tập</button>
+            <button onClick={() => scrollToSection('services')} className="hover:text-slate-900 transition-colors">Dịch Vụ</button>
+            <button onClick={() => scrollToSection('reviews')} className="hover:text-slate-900 transition-colors">Khách Hàng</button>
+            <Button primary onClick={() => scrollToSection('booking')} className="py-2 px-6 text-xs">Đặt Lịch Ngay</Button>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button className="md:hidden text-slate-800" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+
+        {/* Mobile Menu Overlay */}
+        {isMobileMenuOpen && (
+          <div className="absolute top-full left-0 w-full bg-white shadow-lg py-6 px-6 flex flex-col space-y-4 md:hidden animate-fade-in">
+            <button onClick={() => scrollToSection('about')} className="text-left py-2 border-b border-slate-100">Về Morri</button>
+            <button onClick={() => scrollToSection('gallery')} className="text-left py-2 border-b border-slate-100">Bộ Sưu Tập</button>
+            <button onClick={() => scrollToSection('services')} className="text-left py-2 border-b border-slate-100">Dịch Vụ</button>
+            <button onClick={() => scrollToSection('booking')} className="text-left font-bold text-slate-900 py-2">Đặt Lịch Ngay</button>
+          </div>
+        )}
+      </nav>
+
+      {/* Hero Section */}
+      <header className="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
+        {/* Background Image with Overlay */}
+        <div className="absolute inset-0 z-0">
+          <img 
+            src="/image_1.jpeg" // Ảnh User 1
+            alt="Morri Studio Hero" 
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-slate-900/20 mix-blend-multiply"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/50 via-transparent to-transparent"></div>
+        </div>
+
+        {/* Content */}
+        <div className="relative z-10 text-center text-white px-4 max-w-4xl mx-auto animate-fade-in-up">
+          <p className="text-sm md:text-base font-medium tracking-[0.4em] uppercase mb-6 opacity-90">
+            Tinh tế • Cảm xúc • Độc bản
+          </p>
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif font-medium leading-tight mb-8 italic">
+            "Trải nghiệm chụp ảnh cao cấp với concept được cá nhân hoá dành riêng cho bạn."
+          </h1>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+             <Button 
+                onClick={() => scrollToSection('booking')}
+                className="bg-white text-slate-900 border-white hover:bg-slate-100 hover:text-slate-900"
+              >
+                Đặt lịch chụp ngay
+              </Button>
+              <Button 
+                onClick={() => scrollToSection('gallery')}
+                className="bg-transparent text-white border-white hover:bg-white/10 hover:text-white hover:border-white"
+              >
+                Xem Portfolio
+              </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* About Section */}
+      <section id="about" className="py-24 bg-white">
+        <div className="container mx-auto px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div className="relative group">
+              <div className="absolute -inset-4 bg-slate-100 rotate-2 transition-transform duration-500 group-hover:rotate-1"></div>
+              <img 
+                src="/image_3.jpeg" // Ảnh User 3 cho phần About
+                alt="About Morri" 
+                className="relative w-full h-[500px] object-cover shadow-xl grayscale hover:grayscale-0 transition-all duration-700"
+              />
+            </div>
+            <div className="space-y-8">
+              <span className="text-slate-400 font-serif italic text-xl">Câu chuyện của Morri</span>
+              <h2 className="text-4xl font-serif text-slate-800 leading-snug">
+                Nơi lưu giữ những khoảnh khắc <br/>
+                <span className="italic text-slate-500">thanh xuân rực rỡ nhất.</span>
+              </h2>
+              <p className="text-lg leading-relaxed font-light text-slate-600">
+                Tại Tiệm ảnh Morri, chúng tôi không chỉ bấm máy. Chúng tôi lắng nghe câu chuyện của bạn, cảm nhận khí chất riêng và hiện thực hóa nó qua ngôn ngữ của ánh sáng và bối cảnh.
+              </p>
+              <p className="text-lg leading-relaxed font-light text-slate-600">
+                Với vibe trong trẻo, sang trọng và phảng phất nét lãng mạn mùa đông, mỗi khung hình tại Morri đều được chăm chút tỉ mỉ từ khâu lên ý tưởng, styling trang phục đến hậu kỳ nghệ thuật. Chúng tôi tin rằng, một bức ảnh đẹp là bức ảnh chạm đến trái tim.
+              </p>
+              <div className="pt-4">
+                 <div className="grid grid-cols-2 gap-6">
+                    <div className="flex items-center space-x-3">
+                        <Star className="text-slate-400" size={20}/>
+                        <span className="text-sm uppercase tracking-wider">Concept Độc Quyền</span>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                        <Heart className="text-slate-400" size={20}/>
+                        <span className="text-sm uppercase tracking-wider">Tận Tâm & Tỉ Mỉ</span>
+                    </div>
+                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Gallery Section */}
+      <section id="gallery" className="py-24 bg-slate-50">
+        <div className="container mx-auto px-6">
+          <SectionHeading title="Bộ Sưu Tập Nghệ Thuật" subtitle="Gallery" />
+          
+          {/* Filter Tabs */}
+          <div className="flex flex-wrap justify-center gap-4 mb-12">
+            {[
+              { id: 'all', label: 'Tất cả' },
+              { id: 'winter', label: 'Đông & Lễ Hội' },
+              { id: 'costume', label: 'Cổ Trang' },
+              { id: 'personal', label: 'Cá Nhân Hoá' },
+              { id: 'couple', label: 'Couple' },
+              { id: 'baby', label: 'Mẹ & Bé' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-5 py-2 text-sm transition-all duration-300 border-b border-transparent ${
+                  activeTab === tab.id 
+                    ? "text-slate-900 border-slate-900 font-medium" 
+                    : "text-slate-400 hover:text-slate-600"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Image Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredImages.map((img) => (
+              <div key={img.id} className="group relative overflow-hidden aspect-[3/4] cursor-pointer">
+                <img 
+                  src={img.src} 
+                  alt={img.title}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/30 transition-all duration-500 flex items-end p-8">
+                  <div className="translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
+                    <p className="text-xs text-white/80 uppercase tracking-widest mb-1">Concept</p>
+                    <h3 className="text-white font-serif text-2xl italic">{img.title}</h3>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          <div className="text-center mt-12">
+             <a href="#" className="inline-flex items-center text-slate-500 hover:text-slate-900 transition-colors uppercase text-xs tracking-widest border-b border-slate-300 pb-1 hover:border-slate-900">
+                Xem thêm trên Facebook <ChevronRight size={14} className="ml-1" />
+             </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Services Section */}
+      <section id="services" className="py-24 bg-white">
+        <div className="container mx-auto px-6">
+          <SectionHeading title="Gói Chụp & Dịch Vụ" subtitle="Services" />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {services.map((service, index) => (
+              <div 
+                key={index} 
+                className={`p-8 border transition-all duration-300 flex flex-col ${
+                  service.highlight 
+                    ? "border-slate-300 bg-slate-50 shadow-lg -translate-y-2" 
+                    : "border-slate-100 hover:border-slate-300 hover:shadow-md"
+                }`}
+              >
+                {service.highlight && (
+                   <div className="mb-4 text-blue-800 flex items-center gap-2">
+                      <Snowflake size={16} />
+                      <span className="text-xs font-bold uppercase tracking-wider">Best Seller</span>
+                   </div>
+                )}
+                <h3 className="text-xl font-serif text-slate-800 mb-2">{service.title}</h3>
+                <p className="text-2xl font-light text-slate-500 mb-6">{service.price}</p>
+                <p className="text-sm text-slate-600 leading-relaxed mb-8 flex-grow">
+                  {service.description}
+                </p>
+                <ul className="space-y-3 mb-8">
+                  {service.features.map((feature, idx) => (
+                    <li key={idx} className="flex items-center text-sm text-slate-500">
+                      <div className="w-1.5 h-1.5 bg-slate-400 rounded-full mr-3"></div>
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+                <Button 
+                    onClick={() => scrollToSection('booking')}
+                    className="w-full text-center py-2 text-xs" 
+                    primary={service.highlight}
+                >
+                  Tư vấn ngay
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Why Choose Us */}
+      <section className="py-20 bg-slate-900 text-white relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+        <div className="container mx-auto px-6 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+            <div className="space-y-4">
+              <div className="w-16 h-16 mx-auto bg-white/10 rounded-full flex items-center justify-center mb-6">
+                <Camera size={32} className="text-white" />
+              </div>
+              <h4 className="text-xl font-serif">Concept Độc Quyền</h4>
+              <p className="text-white/60 font-light text-sm leading-relaxed">
+                Không trùng lặp. Mỗi concept đều được Morri sáng tạo dựa trên xu hướng mới nhất và cá tính của bạn.
+              </p>
+            </div>
+            <div className="space-y-4">
+              <div className="w-16 h-16 mx-auto bg-white/10 rounded-full flex items-center justify-center mb-6">
+                <Star size={32} className="text-white" />
+              </div>
+              <h4 className="text-xl font-serif">Trang Phục Cao Cấp</h4>
+              <p className="text-white/60 font-light text-sm leading-relaxed">
+                BST váy cưới, hán phục, váy dạ hội được tuyển chọn kỹ lưỡng. Phụ kiện handmade tinh xảo.
+              </p>
+            </div>
+            <div className="space-y-4">
+              <div className="w-16 h-16 mx-auto bg-white/10 rounded-full flex items-center justify-center mb-6">
+                <Heart size={32} className="text-white" />
+              </div>
+              <h4 className="text-xl font-serif">Ekip Tận Tâm</h4>
+              <p className="text-white/60 font-light text-sm leading-relaxed">
+                Stylist theo sát buổi chụp, Nhiếp ảnh gia hướng dẫn tạo dáng chi tiết. Thoải mái như đi chơi cùng bạn thân.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Reviews */}
+      <section id="reviews" className="py-24 bg-slate-50">
+        <div className="container mx-auto px-6 max-w-4xl">
+          <SectionHeading title="Lời Yêu Thương" subtitle="Testimonials" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {reviews.map((review, idx) => (
+              <div key={idx} className="bg-white p-8 shadow-sm border-t-4 border-slate-200">
+                <div className="flex text-yellow-400 mb-4">
+                  {[...Array(5)].map((_, i) => <Star key={i} size={14} fill="currentColor" />)}
+                </div>
+                <p className="text-slate-600 italic mb-6 text-sm leading-relaxed">"{review.text}"</p>
+                <p className="font-serif text-slate-800 font-medium text-sm">— {review.name}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Booking Form */}
+      <section id="booking" className="py-24 bg-white">
+        <div className="container mx-auto px-6">
+          <div className="max-w-6xl mx-auto bg-slate-50 shadow-2xl overflow-hidden flex flex-col lg:flex-row">
+             {/* Form Image */}
+             <div className="lg:w-1/2 relative min-h-[400px]">
+                <img 
+                  src="/image_4.jpeg" // Ảnh User 4 cho phần Booking
+                  className="absolute inset-0 w-full h-full object-cover"
+                  alt="Booking"
+                />
+                <div className="absolute inset-0 bg-slate-900/30 flex items-center justify-center">
+                   <div className="text-center text-white p-8">
+                      <h3 className="text-3xl font-serif italic mb-2">Đặt lịch ngay</h3>
+                      <p className="text-sm opacity-90">Để nhận ưu đãi đặc biệt trong tháng này</p>
+                   </div>
+                </div>
+             </div>
+             
+             {/* Form Content */}
+             <div className="lg:w-1/2 p-12">
+                <h3 className="text-2xl font-serif text-slate-800 mb-6">Gửi thông tin tư vấn</h3>
+                <form className="space-y-6">
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-xs uppercase tracking-wider text-slate-500 mb-2">Họ tên</label>
+                        <input type="text" className="w-full bg-white border border-slate-200 p-3 focus:outline-none focus:border-slate-500 transition-colors text-sm" placeholder="Tên của bạn" />
+                      </div>
+                      <div>
+                        <label className="block text-xs uppercase tracking-wider text-slate-500 mb-2">Số điện thoại</label>
+                        <input type="tel" className="w-full bg-white border border-slate-200 p-3 focus:outline-none focus:border-slate-500 transition-colors text-sm" placeholder="09xxxx" />
+                      </div>
+                   </div>
+                   <div>
+                      <label className="block text-xs uppercase tracking-wider text-slate-500 mb-2">Dịch vụ quan tâm</label>
+                      <select className="w-full bg-white border border-slate-200 p-3 focus:outline-none focus:border-slate-500 transition-colors text-sm text-slate-600">
+                         <option>Concept Mùa Đông & Lễ Hội</option>
+                         <option>Chân dung nghệ thuật</option>
+                         <option>Cổ trang mùa đông</option>
+                         <option>Cặp đôi / Gia đình</option>
+                         <option>Khác</option>
+                      </select>
+                   </div>
+                   <div>
+                      <label className="block text-xs uppercase tracking-wider text-slate-500 mb-2">Ngày dự kiến</label>
+                      <input type="date" className="w-full bg-white border border-slate-200 p-3 focus:outline-none focus:border-slate-500 transition-colors text-sm text-slate-600" />
+                   </div>
+                   <div>
+                      <label className="block text-xs uppercase tracking-wider text-slate-500 mb-2">Lời nhắn</label>
+                      <textarea rows="3" className="w-full bg-white border border-slate-200 p-3 focus:outline-none focus:border-slate-500 transition-colors text-sm" placeholder="Hãy kể cho Morri nghe ý tưởng của bạn..."></textarea>
+                   </div>
+                   <Button primary className="w-full">Gửi yêu cầu</Button>
+                </form>
+             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-slate-900 text-white pt-20 pb-10 border-t border-slate-800">
+        <div className="container mx-auto px-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div className="md:col-span-1">
+              <h2 className="text-2xl font-serif font-bold tracking-widest mb-6">MORRI</h2>
+              <p className="text-slate-400 text-sm leading-relaxed mb-6">
+                Studio chụp ảnh nghệ thuật với phong cách tinh tế, sang trọng và giàu cảm xúc. Nơi lưu giữ thanh xuân của bạn.
+              </p>
+              <div className="flex space-x-4">
+                <a href="#" className="text-white hover:text-slate-300 transition-colors"><Instagram size={20}/></a>
+                <a href="#" className="text-white hover:text-slate-300 transition-colors"><Facebook size={20}/></a>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-bold uppercase tracking-widest mb-6 text-slate-300">Dịch vụ</h3>
+              <ul className="space-y-3 text-sm text-slate-400">
+                <li><a href="#" className="hover:text-white transition-colors">Concept Mùa Đông</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Chụp Cổ Trang</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Profile Cá Nhân</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Ảnh Cưới Studio</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-bold uppercase tracking-widest mb-6 text-slate-300">Thông tin</h3>
+              <ul className="space-y-3 text-sm text-slate-400">
+                <li><a href="#" className="hover:text-white transition-colors">Về chúng tôi</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Bảng giá</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Câu hỏi thường gặp</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Tuyển dụng</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-bold uppercase tracking-widest mb-6 text-slate-300">Liên hệ</h3>
+              <ul className="space-y-4 text-sm text-slate-400">
+                <li className="flex items-start gap-3">
+                  <MapPin size={18} className="mt-0.5 flex-shrink-0"/>
+                  <span>793/58/39 Trần Xuân Soạn, Tân Hưng, Quận 7</span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <Mail size={18} />
+                  <span>hello@morristudio.vn</span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <Calendar size={18} />
+                  <span>9:00 - 20:00 (Hàng ngày)</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-800 pt-8 text-center text-xs text-slate-500 uppercase tracking-wider">
+            &copy; {new Date().getFullYear()} Morri Studio. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
